@@ -1,0 +1,7 @@
+# requirements.txt
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+presto-python-client>=0.8.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+certifi>=2024.2.2

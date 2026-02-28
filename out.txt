@@ -1,0 +1,28 @@
+🐍 Installing/Updating requirements...
+Requirement already satisfied: pip in ./.venv/lib/python3.10/site-packages (26.0.1)
+Requirement already satisfied: certifi in ./.venv/lib/python3.10/site-packages (2026.1.4)
+Requirement already satisfied: sqlalchemy>=2.0.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 2)) (2.0.46)
+Requirement already satisfied: psycopg2-binary>=2.9.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 3)) (2.9.11)
+Requirement already satisfied: presto-python-client>=0.8.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 4)) (0.8.4)
+Requirement already satisfied: python-dotenv>=1.0.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 5)) (1.2.1)
+Requirement already satisfied: tqdm>=4.66.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 6)) (4.67.3)
+Requirement already satisfied: certifi>=2024.2.2 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 7)) (2026.1.4)
+Requirement already satisfied: typing-extensions>=4.6.0 in ./.venv/lib/python3.10/site-packages (from sqlalchemy>=2.0.0->-r requirements.txt (line 2)) (4.15.0)
+Requirement already satisfied: click in ./.venv/lib/python3.10/site-packages (from presto-python-client>=0.8.0->-r requirements.txt (line 4)) (8.3.1)
+Requirement already satisfied: requests in ./.venv/lib/python3.10/site-packages (from presto-python-client>=0.8.0->-r requirements.txt (line 4)) (2.32.5)
+Requirement already satisfied: six in ./.venv/lib/python3.10/site-packages (from presto-python-client>=0.8.0->-r requirements.txt (line 4)) (1.17.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in ./.venv/lib/python3.10/site-packages (from requests->presto-python-client>=0.8.0->-r requirements.txt (line 4)) (3.4.4)
+Requirement already satisfied: idna<4,>=2.5 in ./.venv/lib/python3.10/site-packages (from requests->presto-python-client>=0.8.0->-r requirements.txt (line 4)) (3.11)
+Requirement already satisfied: urllib3<3,>=1.21.1 in ./.venv/lib/python3.10/site-packages (from requests->presto-python-client>=0.8.0->-r requirements.txt (line 4)) (2.6.3)
+✅ Installation complete.
+🚀 Starting IDM Data Synchronization (Presto -> Postgres)...
+2026-02-24 07:37:36,685 - sync-engine - INFO - Last sync timestamp in local DB: 1900-01-01 00:00:00
+2026-02-24 07:37:36,690 - database - INFO - Presto HTTP session configured | SSL=True | verify=./presto-ca-bundle.pem | legacy=false
+2026-02-24 07:37:36,690 - database - INFO - Connecting to PrestoDB at ibm-lh-lakehouse-presto841-presto-svc-eid-blue1.apps.dal-eid-wxdata-svc.core.cirrus.ibm.com:443 | User: ISC.Contact.Integration@ibm.com | SSL: True | Verify: ./presto-ca-bundle.pem
+2026-02-24 07:37:36,691 - sync-engine - INFO - Starting iterative fetching from Presto (keyset pagination).
+2026-02-24 07:40:03,304 - sync-engine - ERROR - Unexpected error: 'str' object has no attribute 'strftime'
+Traceback (most recent call last):
+  File "/Users/tom/_coding/ibm/martech/idm-data/src/sync_engine.py", line 87, in run
+    f"Current timestamp: {page_last_ts.strftime('%Y-%m-%d %H:%M:%S')}"
+AttributeError: 'str' object has no attribute 'strftime'
+make: *** [sync-idm] Error 1

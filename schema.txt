@@ -1,0 +1,249 @@
+"-- =============================================
+-- DDL for public.client_status_type_dimension_current
+-- =============================================
+CREATE TABLE public.client_status_type_dimension_current (
+    client_status_type_key integer NOT NULL,
+    client_status_type_code bigint,
+    client_status_type_name character varying,
+    client_status_type_description character varying,
+    last_update_date timestamp without time zone,
+    revision integer,
+    deleted boolean,
+    placeholder boolean,
+    placeholder_source_object character varying,
+    placeholder_source_system character varying,
+    effective_date date,
+    audit_timestamp timestamp without time zone,
+    CONSTRAINT client_status_type_dimension_current_pkey PRIMARY KEY (client_status_type_key)
+);
+CREATE UNIQUE INDEX client_status_type_dimension_current_pkey ON public.client_status_type_dimension_current USING btree (client_status_type_key);
+
+-- =============================================
+-- DDL for public.contact_master_v3_dimension_current
+-- =============================================
+CREATE TABLE public.contact_master_v3_dimension_current (
+    contact_master_key integer NOT NULL,
+    universal_record_number_individual character varying,
+    universal_record_number_company character varying,
+    company_master_key integer,
+    location_company_id character varying,
+    location_company_key integer,
+    client_status_type_key integer,
+    iso_country_key integer,
+    contact_tier character varying,
+    contact_tier_date timestamp without time zone,
+    individual_name_prefix character varying,
+    individual_name_first character varying,
+    individual_name_middle character varying,
+    individual_name_last character varying,
+    individual_name_suffix character varying,
+    indiv_prf_name character varying,
+    alternate_name character varying,
+    indiv_prf_name_alt character varying,
+    katakana_name character varying,
+    katakana_individual_name_first character varying,
+    katakana_individual_name_last character varying,
+    alternate_individual_name_prefix character varying,
+    alternate_individual_name_first character varying,
+    alternate_individual_name_middle character varying,
+    alternate_individual_name_last character varying,
+    alternate_individual_name_suffix character varying,
+    job_title character varying,
+    job_title_alt character varying,
+    honorary_title character varying,
+    job_role_key integer,
+    preferred_language character varying,
+    email_address character varying,
+    business_partner_flag character varying,
+    student_flag character varying,
+    usfederal_flag character varying,
+    ibmer_flag character varying,
+    uspublic_flag character varying,
+    individual_address_media_id bigint,
+    primary_address_line_1 character varying,
+    primary_address_line_2 character varying,
+    primary_address_line_3 character varying,
+    city_name character varying,
+    state_name character varying,
+    postal_code character varying,
+    prmry_county_name character varying,
+    primary_address_country character varying,
+    primary_address_country_key integer,
+    primary_address_preference character varying,
+    target_persona character varying,
+    area_of_responsibility character varying,
+    dq_individual_name_cleansing_code bigint,
+    dq_individual_name_cleansing_override_code bigint,
+    dq_individual_name_flag integer,
+    dq_job_title_cleansing_code bigint,
+    dq_job_title_cleansing_override_code bigint,
+    dq_job_title_flag integer,
+    create_timestamp timestamp without time zone,
+    update_timestamp timestamp without time zone,
+    source_modified_timestamp timestamp without time zone,
+    first_created_by_application_name character varying,
+    last_updated_application_name character varying,
+    dq_primary_address_cleansing_type_code bigint,
+    dq_primary_address_cleansing_override_type_code bigint,
+    dq_primary_address_flag integer,
+    contact_dq_flag integer,
+    map_to_urn integer,
+    email_hash_bucket integer,
+    content_hash character varying,
+    revision integer,
+    deleted boolean,
+    placeholder boolean,
+    placeholder_source_object character varying,
+    placeholder_source_system character varying,
+    effective_date date,
+    audit_timestamp timestamp without time zone,
+    CONSTRAINT contact_master_v3_dimension_current_pkey PRIMARY KEY (contact_master_key)
+);
+CREATE UNIQUE INDEX contact_master_v3_dimension_current_pkey ON public.contact_master_v3_dimension_current USING btree (contact_master_key);
+CREATE INDEX idx_contact_master_update_ts ON public.contact_master_v3_dimension_current USING btree (update_timestamp);
+CREATE INDEX idx_cm_job_role_key ON public.contact_master_v3_dimension_current USING btree (job_role_key);
+CREATE INDEX idx_cm_iso_country_key ON public.contact_master_v3_dimension_current USING btree (iso_country_key);
+CREATE INDEX idx_cm_client_status_key ON public.contact_master_v3_dimension_current USING btree (client_status_type_key);
+CREATE INDEX idx_cm_deleted_false ON public.contact_master_v3_dimension_current USING btree (deleted) WHERE (deleted = false);
+
+-- =============================================
+-- DDL for public.contact_method_v3_dimension_current
+-- =============================================
+CREATE TABLE public.contact_method_v3_dimension_current (
+    contact_method_key integer NOT NULL,
+    contact_master_key integer,
+    contact_method character varying,
+    contact_method_type_description character varying,
+    dq_contact_method_cleansing_type_code bigint,
+    dq_contact_method_cleansing_override_code bigint,
+    dq_contact_method_flag integer,
+    individual_contact_method_media_id bigint,
+    contact_method_create_timestamp timestamp without time zone,
+    contact_method_inactivated_timestamp timestamp without time zone,
+    contact_method_create_date_key integer,
+    contact_method_inactivated_date_key integer,
+    modified_timestamp timestamp without time zone,
+    source_modified_timestamp timestamp without time zone,
+    content_hash character varying,
+    revision integer,
+    deleted boolean,
+    placeholder boolean,
+    placeholder_source_object character varying,
+    placeholder_source_system character varying,
+    effective_date date,
+    audit_timestamp timestamp without time zone,
+    CONSTRAINT contact_method_v3_dimension_current_pkey PRIMARY KEY (contact_method_key)
+);
+CREATE UNIQUE INDEX contact_method_v3_dimension_current_pkey ON public.contact_method_v3_dimension_current USING btree (contact_method_key);
+CREATE INDEX idx_contact_method_master_key ON public.contact_method_v3_dimension_current USING btree (contact_master_key);
+CREATE INDEX idx_contact_method_mod_ts ON public.contact_method_v3_dimension_current USING btree (modified_timestamp);
+CREATE INDEX idx_cm_method_composite ON public.contact_method_v3_dimension_current USING btree (contact_master_key, contact_method_type_description);
+
+-- =============================================
+-- DDL for public.contact_privacy_preference_v3_dimension_current
+-- =============================================
+CREATE TABLE public.contact_privacy_preference_v3_dimension_current (
+    privacy_preference_key integer NOT NULL,
+    contact_method_key integer,
+    preference_sub_type character varying,
+    granular_preference_type_code character varying,
+    granular_preference_type_description character varying,
+    preference_value character varying,
+    contact_media_type character varying,
+    preference_effective_timestamp timestamp without time zone,
+    preference_expired_timestamp timestamp without time zone,
+    preference_effective_date_key integer,
+    preference_expired_date_key integer,
+    preference_origin character varying,
+    preference_reason character varying,
+    preference_comment character varying,
+    iso_country_key integer,
+    campaign_code character varying,
+    source_system_transaction_id character varying,
+    source_system_identifier character varying,
+    source_update_timestamp timestamp without time zone,
+    source_update_date_key integer,
+    source_modified_timestamp timestamp without time zone,
+    modified_timestamp timestamp without time zone,
+    content_hash character varying,
+    revision integer,
+    deleted boolean,
+    placeholder boolean,
+    placeholder_source_object character varying,
+    placeholder_source_system character varying,
+    effective_date date,
+    audit_timestamp timestamp without time zone,
+    CONSTRAINT contact_privacy_preference_v3_dimension_current_pkey PRIMARY KEY (privacy_preference_key)
+);
+CREATE UNIQUE INDEX contact_privacy_preference_v3_dimension_current_pkey ON public.contact_privacy_preference_v3_dimension_current USING btree (privacy_preference_key);
+CREATE INDEX idx_contact_privacy_method_key ON public.contact_privacy_preference_v3_dimension_current USING btree (contact_method_key);
+CREATE INDEX idx_contact_privacy_mod_ts ON public.contact_privacy_preference_v3_dimension_current USING btree (modified_timestamp);
+CREATE INDEX idx_cm_privacy_composite ON public.contact_privacy_preference_v3_dimension_current USING btree (contact_method_key, granular_preference_type_code);
+
+-- =============================================
+-- DDL for public.external_contact_job_role_dimension_current
+-- =============================================
+CREATE TABLE public.external_contact_job_role_dimension_current (
+    surrogate_key integer NOT NULL,
+    parent_key character varying,
+    code character varying,
+    name character varying,
+    medium_name character varying,
+    short_name character varying,
+    level integer,
+    class character varying,
+    category character varying,
+    category_title character varying,
+    is_developer character varying,
+    job_level character varying,
+    status character varying,
+    last_updated_timestamp timestamp without time zone,
+    announce_date_key integer,
+    map_to_key integer,
+    map_to_code character varying,
+    macro_audience character varying,
+    micro_audience character varying,
+    bdm_audience character varying,
+    buyer_group character varying,
+    persona character varying,
+    persona_key integer,
+    persona_code character varying,
+    persona_list character varying,
+    effective_date date,
+    revision integer,
+    deleted boolean,
+    placeholder boolean,
+    placeholder_source_object character varying,
+    placeholder_source_system character varying,
+    audit_timestamp timestamp without time zone,
+    CONSTRAINT external_contact_job_role_dimension_current_pkey PRIMARY KEY (surrogate_key)
+);
+CREATE UNIQUE INDEX external_contact_job_role_dimension_current_pkey ON public.external_contact_job_role_dimension_current USING btree (surrogate_key);
+CREATE INDEX idx_jr_persona_filter ON public.external_contact_job_role_dimension_current USING btree (persona) WHERE ((persona IS NOT NULL) AND ((persona)::text <> ALL ((ARRAY['unknown'::character varying, 'No Persona-Role mapping'::character varying])::text[])));
+
+-- =============================================
+-- DDL for public.geography_v3_dimension_current
+-- =============================================
+CREATE TABLE public.geography_v3_dimension_current (
+    surrogate_key integer NOT NULL,
+    effective_date date,
+    level integer,
+    erdm_level integer,
+    code character varying,
+    code_type character varying,
+    short_description character varying,
+    medium_description character varying,
+    long_description character varying,
+    compliance_code character varying,
+    parent_sk integer,
+    revision integer,
+    deleted boolean,
+    placeholder boolean,
+    placeholder_source_object character varying,
+    placeholder_source_system character varying,
+    audit_timestamp timestamp without time zone,
+    CONSTRAINT geography_v3_dimension_current_pkey PRIMARY KEY (surrogate_key)
+);
+CREATE UNIQUE INDEX geography_v3_dimension_current_pkey ON public.geography_v3_dimension_current USING btree (surrogate_key);
+CREATE INDEX idx_geo_code ON public.geography_v3_dimension_current USING btree (code);
+"
