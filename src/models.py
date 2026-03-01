@@ -4,6 +4,13 @@ from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 
+class SyncState(Base):
+    """Dedicated tracker to ensure syncs resume exactly where they left off without relying on data MAX()"""
+    __tablename__ = 'sync_state'
+    table_name = Column(String, primary_key=True)
+    last_ts = Column(DateTime, nullable=False)
+    last_pk = Column(BigInteger, nullable=False)
+
 class ContactMaster(Base):
     __tablename__ = 'contact_master_v3_dimension_current'
 
@@ -81,7 +88,7 @@ class ContactMaster(Base):
     placeholder_source_object = Column(String)
     placeholder_source_system = Column(String)
     effective_date = Column(Date)
-    audit_timestamp = Column(DateTime)
+    audit_timestamp = Column(DateTime, index=True)
 
 class JobRole(Base):
     __tablename__ = 'external_contact_job_role_dimension_current'
@@ -108,7 +115,7 @@ class ContactMethod(Base):
     contact_master_key = Column(Integer, index=True)
     contact_method = Column(String)
     contact_method_type_description = Column(String)
-    modified_timestamp = Column(DateTime, index=True)
+    audit_timestamp = Column(DateTime, index=True)
 
 class ContactPrivacyPreference(Base):
     __tablename__ = 'contact_privacy_preference_v3_dimension_current'
@@ -116,4 +123,11 @@ class ContactPrivacyPreference(Base):
     contact_method_key = Column(Integer, index=True)
     preference_value = Column(String)
     granular_preference_type_code = Column(String)
-    modified_timestamp = Column(DateTime, index=True)
+    audit_timestamp = Column(DateTime, index=True)
+
+class LocationCompany(Base):
+    __tablename__ = 'location_company_v2_dimension'
+    sk_location_company_business_view = Column(Integer, primary_key=True, autoincrement=False)
+    location_company_code = Column(String, index=True)
+    sk_total_addressable_market_indicator = Column(Integer, index=True)
+    audit_timestamp = Column(DateTime, index=True)

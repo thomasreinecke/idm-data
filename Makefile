@@ -3,7 +3,7 @@ export PYTHONDONTWRITEBYTECODE=1
 
 VENV = .venv
 
-.PHONY: all install clean sync-idm check-volumes get-dml clear-data
+.PHONY: all install clean sync-idm check-volumes get-dml clear-data analyze-timestamps reset-state
 
 all: install
 
@@ -39,3 +39,11 @@ get-dml: install
 clear-data: install
 	@echo "🗑️ Clearing all local database tables..."
 	@$(VENV)/bin/python scripts/clear_data.py
+
+analyze-timestamps: install
+	@echo "⏱️ Analyzing Timestamp Distributions for Pagination..."
+	@REQUESTS_CA_BUNDLE="$(PWD)/presto-ca-bundle.pem" $(VENV)/bin/python scripts/analyze_timestamps.py
+
+reset-state: install
+	@echo "🔄 Resetting Sync Pagination State (Data is kept intact)..."
+	@$(VENV)/bin/python scripts/reset_state.py

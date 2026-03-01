@@ -1,0 +1,575 @@
+🐍 Installing/Updating requirements...
+Requirement already satisfied: pip in ./.venv/lib/python3.10/site-packages (26.0.1)
+Requirement already satisfied: certifi in ./.venv/lib/python3.10/site-packages (2026.1.4)
+Requirement already satisfied: sqlalchemy>=2.0.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 2)) (2.0.46)
+Requirement already satisfied: psycopg2-binary>=2.9.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 3)) (2.9.11)
+Requirement already satisfied: presto-python-client>=0.8.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 4)) (0.8.4)
+Requirement already satisfied: python-dotenv>=1.0.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 5)) (1.2.1)
+Requirement already satisfied: tqdm>=4.66.0 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 6)) (4.67.3)
+Requirement already satisfied: certifi>=2024.2.2 in ./.venv/lib/python3.10/site-packages (from -r requirements.txt (line 7)) (2026.1.4)
+Requirement already satisfied: typing-extensions>=4.6.0 in ./.venv/lib/python3.10/site-packages (from sqlalchemy>=2.0.0->-r requirements.txt (line 2)) (4.15.0)
+Requirement already satisfied: click in ./.venv/lib/python3.10/site-packages (from presto-python-client>=0.8.0->-r requirements.txt (line 4)) (8.3.1)
+Requirement already satisfied: requests in ./.venv/lib/python3.10/site-packages (from presto-python-client>=0.8.0->-r requirements.txt (line 4)) (2.32.5)
+Requirement already satisfied: six in ./.venv/lib/python3.10/site-packages (from presto-python-client>=0.8.0->-r requirements.txt (line 4)) (1.17.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in ./.venv/lib/python3.10/site-packages (from requests->presto-python-client>=0.8.0->-r requirements.txt (line 4)) (3.4.4)
+Requirement already satisfied: idna<4,>=2.5 in ./.venv/lib/python3.10/site-packages (from requests->presto-python-client>=0.8.0->-r requirements.txt (line 4)) (3.11)
+Requirement already satisfied: urllib3<3,>=1.21.1 in ./.venv/lib/python3.10/site-packages (from requests->presto-python-client>=0.8.0->-r requirements.txt (line 4)) (2.6.3)
+✅ Installation complete.
+📜 Fetching Remote Table Definitions (Presto DML)...
+-- Presto Server-Side Schema Extraction
+-- Generated to ensure high-fidelity Postgres table creation
+
+-- OBJECT: epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_master_v3_dimension_current
+-- Information: contact_master_v3_dimension_current is a VIEW. Fetching View Definition...
+/* VIEW DEFINITION:
+CREATE VIEW epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_master_v3_dimension_current SECURITY INVOKER AS
+WITH
+  MAXREV AS (
+   SELECT
+     CONTACT_MASTER_KEY
+   , "max"(revision) revision
+   FROM
+     epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_t.contact_master_v3_dimension
+   GROUP BY CONTACT_MASTER_KEY
+) 
+SELECT
+  d.CONTACT_MASTER_KEY
+, d.UNIVERSAL_RECORD_NUMBER_INDIVIDUAL
+, d.UNIVERSAL_RECORD_NUMBER_COMPANY
+, d.COMPANY_MASTER_KEY
+, d.LOCATION_COMPANY_ID
+, d.LOCATION_COMPANY_KEY
+, d.CLIENT_STATUS_TYPE_KEY
+, d.ISO_COUNTRY_KEY
+, d.CONTACT_TIER
+, d.CONTACT_TIER_DATE
+, d.INDIVIDUAL_NAME_PREFIX
+, d.INDIVIDUAL_NAME_FIRST
+, d.INDIVIDUAL_NAME_MIDDLE
+, d.INDIVIDUAL_NAME_LAST
+, d.INDIVIDUAL_NAME_SUFFIX
+, d.INDIV_PRF_NAME
+, d.ALTERNATE_NAME
+, d.INDIV_PRF_NAME_ALT
+, d.KATAKANA_NAME
+, d.KATAKANA_INDIVIDUAL_NAME_FIRST
+, d.KATAKANA_INDIVIDUAL_NAME_LAST
+, d.ALTERNATE_INDIVIDUAL_NAME_PREFIX
+, d.ALTERNATE_INDIVIDUAL_NAME_FIRST
+, d.ALTERNATE_INDIVIDUAL_NAME_MIDDLE
+, d.ALTERNATE_INDIVIDUAL_NAME_LAST
+, d.ALTERNATE_INDIVIDUAL_NAME_SUFFIX
+, d.JOB_TITLE
+, d.JOB_TITLE_ALT
+, d.HONORARY_TITLE
+, d.JOB_ROLE_KEY
+, d.PREFERRED_LANGUAGE
+, d.EMAIL_ADDRESS
+, d.BUSINESS_PARTNER_FLAG
+, d.STUDENT_FLAG
+, d.USFEDERAL_FLAG
+, d.IBMER_FLAG
+, d.USPUBLIC_FLAG
+, d.INDIVIDUAL_ADDRESS_MEDIA_ID
+, d.PRIMARY_ADDRESS_LINE_1
+, d.PRIMARY_ADDRESS_LINE_2
+, d.PRIMARY_ADDRESS_LINE_3
+, d.CITY_NAME
+, d.STATE_NAME
+, d.POSTAL_CODE
+, d.PRMRY_COUNTY_NAME
+, d.PRIMARY_ADDRESS_COUNTRY
+, d.PRIMARY_ADDRESS_COUNTRY_KEY
+, d.PRIMARY_ADDRESS_PREFERENCE
+, d.TARGET_PERSONA
+, d.AREA_OF_RESPONSIBILITY
+, d.DQ_INDIVIDUAL_NAME_CLEANSING_CODE
+, d.DQ_INDIVIDUAL_NAME_CLEANSING_OVERRIDE_CODE
+, d.DQ_INDIVIDUAL_NAME_FLAG
+, d.DQ_JOB_TITLE_CLEANSING_CODE
+, d.DQ_JOB_TITLE_CLEANSING_OVERRIDE_CODE
+, d.DQ_JOB_TITLE_FLAG
+, d.CREATE_TIMESTAMP
+, d.UPDATE_TIMESTAMP
+, d.SOURCE_MODIFIED_TIMESTAMP
+, d.FIRST_CREATED_BY_APPLICATION_NAME
+, d.LAST_UPDATED_APPLICATION_NAME
+, d.DQ_PRIMARY_ADDRESS_CLEANSING_TYPE_CODE
+, d.DQ_PRIMARY_ADDRESS_CLEANSING_OVERRIDE_TYPE_CODE
+, d.DQ_PRIMARY_ADDRESS_FLAG
+, d.CONTACT_DQ_FLAG
+, d.MAP_TO_URN
+, d.EMAIL_HASH_BUCKET
+, d.CONTENT_HASH
+, d.REVISION
+, d.DELETED
+, d.PLACEHOLDER
+, d.PLACEHOLDER_SOURCE_OBJECT
+, d.PLACEHOLDER_SOURCE_SYSTEM
+, d.EFFECTIVE_DATE
+, d.AUDIT_TIMESTAMP
+FROM
+  (epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_t.contact_master_v3_dimension d
+INNER JOIN MAXREV ON ((d.CONTACT_MASTER_KEY = MAXREV.CONTACT_MASTER_KEY) AND (d.revision = MAXREV.revision)))
+*/
+-- REPLICATION SCHEMA (Postgres Target):
+CREATE TABLE contact_master_v3_dimension_current (
+    contact_master_key                       integer,
+    universal_record_number_individual       varchar,
+    universal_record_number_company          varchar,
+    company_master_key                       integer,
+    location_company_id                      varchar,
+    location_company_key                     integer,
+    client_status_type_key                   integer,
+    iso_country_key                          integer,
+    contact_tier                             varchar,
+    contact_tier_date                        timestamp,
+    individual_name_prefix                   varchar,
+    individual_name_first                    varchar,
+    individual_name_middle                   varchar,
+    individual_name_last                     varchar,
+    individual_name_suffix                   varchar,
+    indiv_prf_name                           varchar,
+    alternate_name                           varchar,
+    indiv_prf_name_alt                       varchar,
+    katakana_name                            varchar,
+    katakana_individual_name_first           varchar,
+    katakana_individual_name_last            varchar,
+    alternate_individual_name_prefix         varchar,
+    alternate_individual_name_first          varchar,
+    alternate_individual_name_middle         varchar,
+    alternate_individual_name_last           varchar,
+    alternate_individual_name_suffix         varchar,
+    job_title                                varchar,
+    job_title_alt                            varchar,
+    honorary_title                           varchar,
+    job_role_key                             integer,
+    preferred_language                       varchar,
+    email_address                            varchar,
+    business_partner_flag                    varchar,
+    student_flag                             varchar,
+    usfederal_flag                           varchar,
+    ibmer_flag                               varchar,
+    uspublic_flag                            varchar,
+    individual_address_media_id              bigint,
+    primary_address_line_1                   varchar,
+    primary_address_line_2                   varchar,
+    primary_address_line_3                   varchar,
+    city_name                                varchar,
+    state_name                               varchar,
+    postal_code                              varchar,
+    prmry_county_name                        varchar,
+    primary_address_country                  varchar,
+    primary_address_country_key              integer,
+    primary_address_preference               varchar,
+    target_persona                           varchar,
+    area_of_responsibility                   varchar,
+    dq_individual_name_cleansing_code        bigint,
+    dq_individual_name_cleansing_override_code bigint,
+    dq_individual_name_flag                  integer,
+    dq_job_title_cleansing_code              bigint,
+    dq_job_title_cleansing_override_code     bigint,
+    dq_job_title_flag                        integer,
+    create_timestamp                         timestamp,
+    update_timestamp                         timestamp,
+    source_modified_timestamp                timestamp,
+    first_created_by_application_name        varchar,
+    last_updated_application_name            varchar,
+    dq_primary_address_cleansing_type_code   bigint,
+    dq_primary_address_cleansing_override_type_code bigint,
+    dq_primary_address_flag                  integer,
+    contact_dq_flag                          integer,
+    map_to_urn                               integer,
+    email_hash_bucket                        integer,
+    content_hash                             varchar,
+    revision                                 integer,
+    deleted                                  boolean,
+    placeholder                              boolean,
+    placeholder_source_object                varchar,
+    placeholder_source_system                varchar,
+    effective_date                           date,
+    audit_timestamp                          timestamp
+);
+-- END OBJECT: epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_master_v3_dimension_current
+
+-- OBJECT: epm_marketing_black_2.epm_marketing_black_2_v.EXTERNAL_CONTACT_JOB_ROLE_DIMENSION_current
+-- Information: EXTERNAL_CONTACT_JOB_ROLE_DIMENSION_current is a VIEW. Fetching View Definition...
+/* VIEW DEFINITION:
+CREATE VIEW epm_marketing_black_2.epm_marketing_black_2_v.EXTERNAL_CONTACT_JOB_ROLE_DIMENSION_current SECURITY INVOKER AS
+WITH
+  MAXREV AS (
+   SELECT
+     SURROGATE_KEY
+   , "max"(revision) revision
+   FROM
+     epm_marketing_black_2.epm_marketing_black_2_t.external_contact_job_role_dimension
+   GROUP BY SURROGATE_KEY
+) 
+SELECT
+  d.SURROGATE_KEY
+, d.PARENT_KEY
+, d.CODE
+, d.NAME
+, d.MEDIUM_NAME
+, d.SHORT_NAME
+, d.LEVEL
+, d.CLASS
+, d.CATEGORY
+, d.CATEGORY_TITLE
+, d.IS_DEVELOPER
+, d.JOB_LEVEL
+, d.STATUS
+, d.LAST_UPDATED_TIMESTAMP
+, d.ANNOUNCE_DATE_KEY
+, d.MAP_TO_KEY
+, d.MAP_TO_CODE
+, d.MACRO_AUDIENCE
+, d.MICRO_AUDIENCE
+, d.BDM_AUDIENCE
+, d.BUYER_GROUP
+, d.PERSONA
+, d.PERSONA_KEY
+, d.PERSONA_CODE
+, d.PERSONA_LIST
+, d.EFFECTIVE_DATE
+, d.REVISION
+, d.DELETED
+, d.PLACEHOLDER
+, d.PLACEHOLDER_SOURCE_OBJECT
+, d.PLACEHOLDER_SOURCE_SYSTEM
+, d.AUDIT_TIMESTAMP
+FROM
+  (epm_marketing_black_2.epm_marketing_black_2_t.external_contact_job_role_dimension d
+INNER JOIN MAXREV ON ((d.SURROGATE_KEY = MAXREV.SURROGATE_KEY) AND (d.revision = MAXREV.revision)))
+*/
+-- REPLICATION SCHEMA (Postgres Target):
+CREATE TABLE EXTERNAL_CONTACT_JOB_ROLE_DIMENSION_current (
+    surrogate_key                            integer,
+    parent_key                               varchar,
+    code                                     varchar,
+    name                                     varchar,
+    medium_name                              varchar,
+    short_name                               varchar,
+    level                                    integer,
+    class                                    varchar,
+    category                                 varchar,
+    category_title                           varchar,
+    is_developer                             varchar,
+    job_level                                varchar,
+    status                                   varchar,
+    last_updated_timestamp                   timestamp,
+    announce_date_key                        integer,
+    map_to_key                               integer,
+    map_to_code                              varchar,
+    macro_audience                           varchar,
+    micro_audience                           varchar,
+    bdm_audience                             varchar,
+    buyer_group                              varchar,
+    persona                                  varchar,
+    persona_key                              integer,
+    persona_code                             varchar,
+    persona_list                             varchar,
+    effective_date                           date,
+    revision                                 integer,
+    deleted                                  boolean,
+    placeholder                              boolean,
+    placeholder_source_object                varchar,
+    placeholder_source_system                varchar,
+    audit_timestamp                          timestamp
+);
+-- END OBJECT: epm_marketing_black_2.epm_marketing_black_2_v.EXTERNAL_CONTACT_JOB_ROLE_DIMENSION_current
+
+-- OBJECT: epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.geography_v3_dimension_current
+-- Information: geography_v3_dimension_current is a VIEW. Fetching View Definition...
+/* VIEW DEFINITION:
+CREATE VIEW epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.geography_v3_dimension_current SECURITY INVOKER AS
+WITH
+  MAXREV AS (
+   SELECT
+     SURROGATE_KEY
+   , "max"(revision) revision
+   FROM
+     epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.geography_v3_dimension
+   GROUP BY SURROGATE_KEY
+) 
+SELECT
+  d.SURROGATE_KEY
+, d.EFFECTIVE_DATE
+, d.LEVEL
+, d.ERDM_LEVEL
+, d.CODE
+, d.CODE_TYPE
+, d.SHORT_DESCRIPTION
+, d.MEDIUM_DESCRIPTION
+, d.LONG_DESCRIPTION
+, d.COMPLIANCE_CODE
+, d.PARENT_SK
+, d.REVISION
+, d.DELETED
+, d.PLACEHOLDER
+, d.PLACEHOLDER_SOURCE_OBJECT
+, d.PLACEHOLDER_SOURCE_SYSTEM
+, d.AUDIT_TIMESTAMP
+FROM
+  (epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.geography_v3_dimension d
+INNER JOIN MAXREV ON ((d.SURROGATE_KEY = MAXREV.SURROGATE_KEY) AND (d.revision = MAXREV.revision)))
+*/
+-- REPLICATION SCHEMA (Postgres Target):
+CREATE TABLE geography_v3_dimension_current (
+    surrogate_key                            integer,
+    effective_date                           date,
+    level                                    integer,
+    erdm_level                               integer,
+    code                                     varchar,
+    code_type                                varchar,
+    short_description                        varchar,
+    medium_description                       varchar,
+    long_description                         varchar,
+    compliance_code                          varchar,
+    parent_sk                                integer,
+    revision                                 integer,
+    deleted                                  boolean,
+    placeholder                              boolean,
+    placeholder_source_object                varchar,
+    placeholder_source_system                varchar,
+    audit_timestamp                          timestamp
+);
+-- END OBJECT: epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.geography_v3_dimension_current
+
+-- OBJECT: epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.CLIENT_STATUS_TYPE_DIMENSION_current
+-- Information: CLIENT_STATUS_TYPE_DIMENSION_current is a VIEW. Fetching View Definition...
+/* VIEW DEFINITION:
+CREATE VIEW epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.CLIENT_STATUS_TYPE_DIMENSION_current SECURITY INVOKER AS
+WITH
+  MAXREV AS (
+   SELECT
+     CLIENT_STATUS_TYPE_KEY
+   , "max"(revision) revision
+   FROM
+     epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.client_status_type_dimension
+   GROUP BY CLIENT_STATUS_TYPE_KEY
+) 
+SELECT
+  d.CLIENT_STATUS_TYPE_KEY
+, d.CLIENT_STATUS_TYPE_CODE
+, d.CLIENT_STATUS_TYPE_NAME
+, d.CLIENT_STATUS_TYPE_DESCRIPTION
+, d.LAST_UPDATE_DATE
+, d.REVISION
+, d.DELETED
+, d.PLACEHOLDER
+, d.PLACEHOLDER_SOURCE_OBJECT
+, d.PLACEHOLDER_SOURCE_SYSTEM
+, d.EFFECTIVE_DATE
+, d.AUDIT_TIMESTAMP
+FROM
+  (epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.client_status_type_dimension d
+INNER JOIN MAXREV ON ((d.CLIENT_STATUS_TYPE_KEY = MAXREV.CLIENT_STATUS_TYPE_KEY) AND (d.revision = MAXREV.revision)))
+*/
+-- REPLICATION SCHEMA (Postgres Target):
+CREATE TABLE CLIENT_STATUS_TYPE_DIMENSION_current (
+    client_status_type_key                   integer,
+    client_status_type_code                  bigint,
+    client_status_type_name                  varchar,
+    client_status_type_description           varchar,
+    last_update_date                         timestamp,
+    revision                                 integer,
+    deleted                                  boolean,
+    placeholder                              boolean,
+    placeholder_source_object                varchar,
+    placeholder_source_system                varchar,
+    effective_date                           date,
+    audit_timestamp                          timestamp
+);
+-- END OBJECT: epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.CLIENT_STATUS_TYPE_DIMENSION_current
+
+-- OBJECT: epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_method_v3_dimension_current
+-- Information: contact_method_v3_dimension_current is a VIEW. Fetching View Definition...
+/* VIEW DEFINITION:
+CREATE VIEW epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_method_v3_dimension_current SECURITY INVOKER AS
+WITH
+  MAXREV AS (
+   SELECT
+     CONTACT_METHOD_KEY
+   , "max"(revision) revision
+   FROM
+     epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_t.contact_method_v3_dimension
+   GROUP BY CONTACT_METHOD_KEY
+) 
+SELECT
+  d.CONTACT_METHOD_KEY
+, d.CONTACT_MASTER_KEY
+, d.CONTACT_METHOD
+, d.CONTACT_METHOD_TYPE_DESCRIPTION
+, d.DQ_CONTACT_METHOD_CLEANSING_TYPE_CODE
+, d.DQ_CONTACT_METHOD_CLEANSING_OVERRIDE_CODE
+, d.DQ_CONTACT_METHOD_FLAG
+, d.INDIVIDUAL_CONTACT_METHOD_MEDIA_ID
+, d.CONTACT_METHOD_CREATE_TIMESTAMP
+, d.CONTACT_METHOD_INACTIVATED_TIMESTAMP
+, d.CONTACT_METHOD_CREATE_DATE_KEY
+, d.CONTACT_METHOD_INACTIVATED_DATE_KEY
+, d.MODIFIED_TIMESTAMP
+, d.SOURCE_MODIFIED_TIMESTAMP
+, d.CONTENT_HASH
+, d.REVISION
+, d.DELETED
+, d.PLACEHOLDER
+, d.PLACEHOLDER_SOURCE_OBJECT
+, d.PLACEHOLDER_SOURCE_SYSTEM
+, d.EFFECTIVE_DATE
+, d.AUDIT_TIMESTAMP
+FROM
+  (epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_t.contact_method_v3_dimension d
+INNER JOIN MAXREV ON ((d.CONTACT_METHOD_KEY = MAXREV.CONTACT_METHOD_KEY) AND (d.revision = MAXREV.revision)))
+*/
+-- REPLICATION SCHEMA (Postgres Target):
+CREATE TABLE contact_method_v3_dimension_current (
+    contact_method_key                       integer,
+    contact_master_key                       integer,
+    contact_method                           varchar,
+    contact_method_type_description          varchar,
+    dq_contact_method_cleansing_type_code    bigint,
+    dq_contact_method_cleansing_override_code bigint,
+    dq_contact_method_flag                   integer,
+    individual_contact_method_media_id       bigint,
+    contact_method_create_timestamp          timestamp,
+    contact_method_inactivated_timestamp     timestamp,
+    contact_method_create_date_key           integer,
+    contact_method_inactivated_date_key      integer,
+    modified_timestamp                       timestamp,
+    source_modified_timestamp                timestamp,
+    content_hash                             varchar,
+    revision                                 integer,
+    deleted                                  boolean,
+    placeholder                              boolean,
+    placeholder_source_object                varchar,
+    placeholder_source_system                varchar,
+    effective_date                           date,
+    audit_timestamp                          timestamp
+);
+-- END OBJECT: epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_method_v3_dimension_current
+
+-- OBJECT: epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_privacy_preference_v3_dimension_current
+-- Information: contact_privacy_preference_v3_dimension_current is a VIEW. Fetching View Definition...
+/* VIEW DEFINITION:
+CREATE VIEW epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_privacy_preference_v3_dimension_current SECURITY INVOKER AS
+WITH
+  MAXREV AS (
+   SELECT
+     PRIVACY_PREFERENCE_KEY
+   , "max"(revision) revision
+   FROM
+     epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_t.contact_privacy_preference_v3_dimension
+   GROUP BY PRIVACY_PREFERENCE_KEY
+) 
+SELECT
+  d.PRIVACY_PREFERENCE_KEY
+, d.CONTACT_METHOD_KEY
+, d.PREFERENCE_SUB_TYPE
+, d.GRANULAR_PREFERENCE_TYPE_CODE
+, d.GRANULAR_PREFERENCE_TYPE_DESCRIPTION
+, d.PREFERENCE_VALUE
+, d.CONTACT_MEDIA_TYPE
+, d.PREFERENCE_EFFECTIVE_TIMESTAMP
+, d.PREFERENCE_EXPIRED_TIMESTAMP
+, d.PREFERENCE_EFFECTIVE_DATE_KEY
+, d.PREFERENCE_EXPIRED_DATE_KEY
+, d.PREFERENCE_ORIGIN
+, d.PREFERENCE_REASON
+, d.PREFERENCE_COMMENT
+, d.ISO_COUNTRY_KEY
+, d.CAMPAIGN_CODE
+, d.SOURCE_SYSTEM_TRANSACTION_ID
+, d.SOURCE_SYSTEM_IDENTIFIER
+, d.SOURCE_UPDATE_TIMESTAMP
+, d.SOURCE_UPDATE_DATE_KEY
+, d.SOURCE_MODIFIED_TIMESTAMP
+, d.MODIFIED_TIMESTAMP
+, d.CONTENT_HASH
+, d.REVISION
+, d.DELETED
+, d.PLACEHOLDER
+, d.PLACEHOLDER_SOURCE_OBJECT
+, d.PLACEHOLDER_SOURCE_SYSTEM
+, d.EFFECTIVE_DATE
+, d.AUDIT_TIMESTAMP
+FROM
+  (epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_t.contact_privacy_preference_v3_dimension d
+INNER JOIN MAXREV ON ((d.PRIVACY_PREFERENCE_KEY = MAXREV.PRIVACY_PREFERENCE_KEY) AND (d.revision = MAXREV.revision)))
+*/
+-- REPLICATION SCHEMA (Postgres Target):
+CREATE TABLE contact_privacy_preference_v3_dimension_current (
+    privacy_preference_key                   integer,
+    contact_method_key                       integer,
+    preference_sub_type                      varchar,
+    granular_preference_type_code            varchar,
+    granular_preference_type_description     varchar,
+    preference_value                         varchar,
+    contact_media_type                       varchar,
+    preference_effective_timestamp           timestamp,
+    preference_expired_timestamp             timestamp,
+    preference_effective_date_key            integer,
+    preference_expired_date_key              integer,
+    preference_origin                        varchar,
+    preference_reason                        varchar,
+    preference_comment                       varchar,
+    iso_country_key                          integer,
+    campaign_code                            varchar,
+    source_system_transaction_id             varchar,
+    source_system_identifier                 varchar,
+    source_update_timestamp                  timestamp,
+    source_update_date_key                   integer,
+    source_modified_timestamp                timestamp,
+    modified_timestamp                       timestamp,
+    content_hash                             varchar,
+    revision                                 integer,
+    deleted                                  boolean,
+    placeholder                              boolean,
+    placeholder_source_object                varchar,
+    placeholder_source_system                varchar,
+    effective_date                           date,
+    audit_timestamp                          timestamp
+);
+-- END OBJECT: epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_privacy_preference_v3_dimension_current
+
+-- OBJECT: epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.location_company_v2_dimension
+CREATE TABLE epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.location_company_v2_dimension (
+   "sk_location_company_business_view" integer,
+   "sk_business_view_xref" integer COMMENT ' reference to table BUSINESS_VIEW_XREF_DIMENSION column SK_BUSINESS_VIEW_XREF',
+   "sk_location_company" integer COMMENT ' reference to table LOCATION_COMPANY_V1_DIMENSION column SK_LOCATION_COMPANY',
+   "partition_hash_column" integer,
+   "location_company_code" varchar,
+   "business_view" varchar,
+   "company_data_universal_numbering_system_number" varchar,
+   "sk_company_duns" integer COMMENT ' reference to table DIM_DUNS column SK_DUNS',
+   "location_company_name" varchar,
+   "company_trade_style_name" varchar,
+   "company_level" varchar,
+   "company_domain" varchar,
+   "company_state_province" varchar,
+   "sk_company_landed_country" integer COMMENT ' reference to table GEOGRAPHY_V3_DIMENSION column SURROGATE_KEY',
+   "company_landed_country" varchar,
+   "company_status" varchar,
+   "company_order_block" varchar,
+   "inactive_reason_code" varchar,
+   "holding_company_flag" varchar,
+   "externalize_flag" varchar,
+   "sk_created_date" integer COMMENT ' reference to table PERIOD_V4_DIMENSION_GREGORIAN column SURROGATE_KEY',
+   "created_date" timestamp,
+   "last_updated_on" timestamp,
+   "sk_total_addressable_market_indicator" integer COMMENT ' reference to table FLAG_DIMENSION column SURROGATE_KEY',
+   "revision" integer,
+   "deleted" boolean,
+   "effective_date" date,
+   "audit_timestamp" timestamp,
+   "placeholder" boolean,
+   "placeholder_source_object" varchar,
+   "placeholder_source_system" varchar
+)
+WITH (
+   external_location = 's3a://epm-enterprise-dimensions-black-2/dimension/LOCATION_COMPANY_V2_DIMENSION/transform.parquet',
+   format = 'PARQUET'
+);
+-- END OBJECT: epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.location_company_v2_dimension
+

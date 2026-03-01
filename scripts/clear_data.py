@@ -16,6 +16,7 @@ TABLES =[
     "contact_master_v3_dimension_current",
     "contact_method_v3_dimension_current",
     "contact_privacy_preference_v3_dimension_current",
+    "location_company_v2_dimension",
     "external_contact_job_role_dimension_current",
     "geography_v3_dimension_current",
     "client_status_type_dimension_current"

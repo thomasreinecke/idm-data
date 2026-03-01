@@ -3,7 +3,7 @@ import os
 import logging
 import traceback
 import concurrent.futures
-from datetime import datetime
+from datetime import datetime, timedelta
 from sqlalchemy import text
 from psycopg2.extras import execute_values
 from .database import get_pg_engine, get_presto_conn
@@ -14,26 +14,50 @@ logger = logging.getLogger("sync-engine")
 
 # Centralized Presto Paths
 CM_PATH = "epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_master_v3_dimension_current"
-LOC_PATH = "epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.location_company_v2_dimension"
 JR_PATH = "epm_marketing_black_2.epm_marketing_black_2_v.EXTERNAL_CONTACT_JOB_ROLE_DIMENSION_current"
 GEO_PATH = "epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.geography_v3_dimension_current"
 CS_PATH = "epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_v.CLIENT_STATUS_TYPE_DIMENSION_current"
 METHOD_PATH = "epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_method_v3_dimension_current"
 PRIVACY_PATH = "epm_enterprise_sensitive_dimensions_black_2.epm_enterprise_sensitive_dimensions_black_2_v.contact_privacy_preference_v3_dimension_current"
+LOC_PATH = "epm_enterprise_dimensions_black_2.epm_enterprise_dimensions_black_2_t.location_company_v2_dimension"
 
 class SyncEngine:
     def __init__(self):
         self.pg_engine = get_pg_engine()
+        # Ensures sync_state table is created
         Base.metadata.create_all(self.pg_engine)
         self.batch_size = int(os.getenv("BATCH_SIZE", 50000))
-        self.max_workers = int(os.getenv("MAX_WORKERS", 3))
-        self.use_filtering = os.getenv("USE_FILTERING", "false").lower() in ("true", "1", "yes")
+        self.max_workers = int(os.getenv("MAX_WORKERS", 4))
 
-    def get_last_timestamp(self, table_name, ts_col):
-        """Fetch the max timestamp to enable daily diff synchronization."""
+    def get_sync_state(self, table_name):
+        """Fetches the pagination cursor and applies a 1-hour overlap to catch late-arriving data."""
         with self.pg_engine.connect() as conn:
-            result = conn.execute(text(f"SELECT MAX({ts_col}) FROM {table_name}")).scalar()
-            return result or datetime(1900, 1, 1)
+            query = text("SELECT last_ts, last_pk FROM sync_state WHERE table_name = :t")
+            result = conn.execute(query, {"t": table_name}).fetchone()
+            if result:
+                last_ts = result[0]
+                # If we are at the default start time, don't rewind
+                if last_ts <= datetime(1900, 1, 1):
+                    return datetime(1900, 1, 1), -1
+                
+                # Rewind 1 hour to guarantee we don't miss delayed transactions
+                # Reset PK to -1 because we are stepping back in time
+                rewind_ts = last_ts - timedelta(hours=1)
+                logger.info(f"[{table_name}] Resuming. Rewinding cursor by 1 hour to {rewind_ts} to catch late arrivals.")
+                return rewind_ts, -1
+            
+            return datetime(1900, 1, 1), -1
+
+    def save_sync_state(self, table_name, last_ts, last_pk):
+        """Saves the exact cursor so we can resume flawlessly if interrupted."""
+        query = text("""
+            INSERT INTO sync_state (table_name, last_ts, last_pk)
+            VALUES (:t, :ts, :pk)
+            ON CONFLICT (table_name) DO UPDATE 
+            SET last_ts = EXCLUDED.last_ts, last_pk = EXCLUDED.last_pk
+        """)
+        with self.pg_engine.begin() as conn:
+            conn.execute(query, {"t": table_name, "ts": last_ts, "pk": last_pk})
 
     def upsert_batch(self, table_name, pk_col, columns, rows):
         """Upserts a batch of rows efficiently using Postgres ON CONFLICT DO UPDATE."""
@@ -55,7 +79,6 @@ class SyncEngine:
             ON CONFLICT ({pk_col.lower()}) DO UPDATE SET {update_cols}
         """
         
-        # Use connection pool for thread safety during concurrent inserts
         raw_conn = self.pg_engine.raw_connection()
         try:
             with raw_conn.cursor() as pg_cursor:
@@ -68,7 +91,6 @@ class SyncEngine:
         """Syncs tiny reference tables fully by truncating and re-inserting."""
         logger.info(f"Starting FULL sync for {local_table}...")
         
-        # Dedicated connection for thread safety
         presto_conn = get_presto_conn()
         try:
             cursor = presto_conn.cursor()
@@ -85,32 +107,28 @@ class SyncEngine:
         finally:
             presto_conn.close()
 
-    def sync_incremental_table(self, local_table, remote_table, pk_col, ts_col, extra_joins="", extra_where=""):
-        """Iteratively syncs heavy tables fetching only updated records using keyset pagination."""
-        last_ts = self.get_last_timestamp(local_table, ts_col)
-        logger.info(f"Starting INCREMENTAL sync for {local_table} from {last_ts}...")
+    def sync_incremental_table(self, local_table, remote_table, pk_col, ts_col):
+        """Iteratively syncs tables reliably using the perfect audit_timestamp."""
+        page_ts, page_pk = self.get_sync_state(local_table)
+        logger.info(f"Starting INCREMENTAL sync for {local_table} from TS: {page_ts}, PK: {page_pk}")
         
-        page_ts = last_ts
-        page_pk = -1
         total_synced = 0
-        
-        # Dedicated connection for thread safety
         presto_conn = get_presto_conn()
+        
         try:
             cursor = presto_conn.cursor()
 
             while True:
                 ts_str = page_ts.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
                 
+                # Pure, fast keyset pagination. No COALESCE needed because audit_timestamp has 0 NULLs.
                 fetch_sql = f"""
                     SELECT t.*
                     FROM {remote_table} AS t
-                    {extra_joins}
                     WHERE (
                         t.{ts_col} > TIMESTAMP '{ts_str}'
                         OR (t.{ts_col} = TIMESTAMP '{ts_str}' AND t.{pk_col} > {page_pk})
                     )
-                    {extra_where}
                     ORDER BY t.{ts_col} ASC, t.{pk_col} ASC
                     LIMIT {self.batch_size}
                 """
@@ -128,15 +146,17 @@ class SyncEngine:
                 pk_idx = columns.index(pk_col.lower())
                 
                 last_row = rows[-1]
-                page_ts_str = last_row[ts_idx]
+                raw_ts = last_row[ts_idx]
                 page_pk = last_row[pk_idx]
 
-                if page_ts_str:
-                    fmt = "%Y-%m-%d %H:%M:%S.%f" if '.' in str(page_ts_str) else "%Y-%m-%d %H:%M:%S"
-                    page_ts = datetime.strptime(str(page_ts_str), fmt)
+                fmt = "%Y-%m-%d %H:%M:%S.%f" if '.' in str(raw_ts) else "%Y-%m-%d %H:%M:%S"
+                page_ts = datetime.strptime(str(raw_ts), fmt)
+
+                # Persist the state so we can resume if interrupted
+                self.save_sync_state(local_table, page_ts, page_pk)
 
                 total_synced += len(rows)
-                logger.info(f"Synced {len(rows)} records. Total {local_table}: {total_synced}. Last TS: {page_ts}")
+                logger.info(f"Synced {len(rows)} records. Total {local_table}: {total_synced}. Cursor -> TS: {page_ts}, PK: {page_pk}")
 
             logger.info(f"✅ Incremental sync for {local_table} complete. Total: {total_synced}.")
         finally:
@@ -148,38 +168,16 @@ class SyncEngine:
         self.sync_full_table("geography_v3_dimension_current", GEO_PATH, "surrogate_key")
         self.sync_full_table("client_status_type_dimension_current", CS_PATH, "client_status_type_key")
 
-        # 2. Build sync configuration dynamically based on USE_FILTERING
-        cm_joins = f"INNER JOIN {LOC_PATH} AS loc ON loc.LOCATION_COMPANY_CODE = t.LOCATION_COMPANY_ID" if self.use_filtering else ""
-        cm_where = "AND t.deleted = FALSE AND loc.SK_TOTAL_ADDRESSABLE_MARKET_INDICATOR = 1" if self.use_filtering else ""
-
-        method_joins = f"""
-            INNER JOIN {CM_PATH} AS cm ON t.contact_master_key = cm.contact_master_key
-            INNER JOIN {LOC_PATH} AS loc ON loc.LOCATION_COMPANY_CODE = cm.LOCATION_COMPANY_ID
-        """ if self.use_filtering else ""
-        method_where = """
-            AND loc.SK_TOTAL_ADDRESSABLE_MARKET_INDICATOR = 1
-            AND t.contact_method_type_description IN ('Primary Business Email', 'WORK', 'CELL')
-        """ if self.use_filtering else ""
-
-        privacy_joins = f"""
-            INNER JOIN {METHOD_PATH} AS m ON t.contact_method_key = m.contact_method_key
-            INNER JOIN {CM_PATH} AS cm ON m.contact_master_key = cm.contact_master_key
-            INNER JOIN {LOC_PATH} AS loc ON loc.LOCATION_COMPANY_CODE = cm.LOCATION_COMPANY_ID
-        """ if self.use_filtering else ""
-        privacy_where = """
-            AND loc.SK_TOTAL_ADDRESSABLE_MARKET_INDICATOR = 1
-            AND m.contact_method_type_description IN ('Primary Business Email', 'WORK', 'CELL')
-        """ if self.use_filtering else ""
-
-        logger.info(f"Launching parallel heavy table syncs using {self.max_workers} threads. (Filtering enabled: {self.use_filtering})")
+        logger.info(f"Launching parallel heavy table syncs using {self.max_workers} threads...")
         
+        # 2. Parallelize incremental syncing using the perfect audit_timestamp column
         heavy_tasks =[
-            ("contact_master_v3_dimension_current", CM_PATH, "contact_master_key", "update_timestamp", cm_joins, cm_where),
-            ("contact_method_v3_dimension_current", METHOD_PATH, "contact_method_key", "modified_timestamp", method_joins, method_where),
-            ("contact_privacy_preference_v3_dimension_current", PRIVACY_PATH, "privacy_preference_key", "modified_timestamp", privacy_joins, privacy_where)
+            ("contact_master_v3_dimension_current", CM_PATH, "contact_master_key", "audit_timestamp"),
+            ("contact_method_v3_dimension_current", METHOD_PATH, "contact_method_key", "audit_timestamp"),
+            ("contact_privacy_preference_v3_dimension_current", PRIVACY_PATH, "privacy_preference_key", "audit_timestamp"),
+            ("location_company_v2_dimension", LOC_PATH, "sk_location_company_business_view", "audit_timestamp")
         ]
 
-        # 3. Parallelize incremental syncing
         with concurrent.futures.ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             futures =[
                 executor.submit(self.sync_incremental_table, *task) 
